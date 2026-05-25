@@ -1,0 +1,22 @@
+{
+  "greeting": {
+    "patterns": ["hello", "hi", "hey", "good morning", "good evening"],
+    "response": "Hey there! 👋 How can I assist you today?"
+  },
+  "pricing": {
+    "patterns": ["price", "cost", "fees", "charges", "how much"],
+    "response": "💰 Our pricing depends on the service. Want me to guide you?"
+  },
+  "hours": {
+    "patterns": ["time", "hours", "open", "close"],
+    "response": "⏰ We are open 9 AM - 6 PM, Monday to Friday."
+  },
+  "support": {
+    "patterns": ["help", "issue", "problem"],
+    "response": "😊 No worries! Tell me your issue and I will help."
+  },
+  "farewell": {
+    "patterns": ["bye", "goodbye"],
+    "response": "👋 Goodbye! Have a great day!"
+  }
+}

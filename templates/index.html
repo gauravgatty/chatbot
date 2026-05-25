@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chatbot</title>
+
+  <style>
+    body {
+      font-family: Arial, "Segoe UI Emoji", "Noto Color Emoji";
+      background: #0f0f0f;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 420px;
+      height: 620px;
+      background: #1a1a1a;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: #2a2a2a;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-header img {
+      width: 35px;
+      margin-right: 10px;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .msg {
+      display: flex;
+      margin: 10px 0;
+      align-items: flex-end;
+    }
+
+    .msg img {
+      width: 30px;
+      border-radius: 50%;
+    }
+
+    .bubble {
+      padding: 10px;
+      border-radius: 10px;
+      margin: 0 8px;
+      max-width: 70%;
+    }
+
+    .user {
+      justify-content: flex-end;
+    }
+
+    .user .bubble {
+      background: #25d366;
+      color: black;
+    }
+
+    .bot .bubble {
+      background: #333;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #333;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: #111;
+      color: white;
+    }
+
+    .input-area button {
+      background: #25d366;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .quick-replies {
+      text-align: center;
+      padding: 5px;
+    }
+
+    .quick-replies button {
+      margin: 3px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: #333;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* typing animation */
+    .dot {
+      height: 6px;
+      width: 6px;
+      margin: 2px;
+      background-color: #aaa;
+      border-radius: 50%;
+      display: inline-block;
+      animation: blink 1.4s infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink {
+      0% { opacity: 0.2; }
+      20% { opacity: 1; }
+      100% { opacity: 0.2; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+  <div class="chat-header">
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+    <b>AI Assistant 🤖</b>
+  </div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <!-- Quick replies -->
+  <div class="quick-replies">
+    <button onclick="quickMsg('hello')">Hello</button>
+    <button onclick="quickMsg('price')">Pricing</button>
+    <button onclick="quickMsg('help')">Help</button>
+    <button onclick="quickMsg('hours')">Timing</button>
+  </div>
+
+  <div class="input-area">
+    <input id="msg" placeholder="Type a message...">
+    <button onclick="sendMessage()">➤</button>
+  </div>
+
+</div>
+
+<script>
+const chatBox = document.getElementById("chatBox");
+
+// Initial greeting
+window.onload = function() {
+    setTimeout(() => {
+        addMessage("Hey there! 👋 I'm your AI assistant 🤖.", "bot");
+    }, 500);
+};
+
+function addMessage(text, sender) {
+    let msgDiv = document.createElement("div");
+    msgDiv.classList.add("msg", sender);
+
+    let avatar = document.createElement("img");
+    avatar.src = sender === "user"
+        ? "https://cdn-icons-png.flaticon.com/512/847/847969.png"
+        : "https://cdn-icons-png.flaticon.com/512/4712/4712027.png";
+
+    let bubble = document.createElement("div");
+    bubble.classList.add("bubble");
+
+    // ✅ emoji support
+    bubble.innerHTML = text;
+
+    if (sender === "user") {
+        msgDiv.appendChild(bubble);
+        msgDiv.appendChild(avatar);
+    } else {
+        msgDiv.appendChild(avatar);
+        msgDiv.appendChild(bubble);
+    }
+
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// typing animation
+function showTyping() {
+    let typing = document.createElement("div");
+    typing.id = "typing";
+    typing.classList.add("msg", "bot");
+
+    typing.innerHTML = `
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+    <div class="bubble">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>`;
+
+    chatBox.appendChild(typing);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeTyping() {
+    let t = document.getElementById("typing");
+    if (t) t.remove();
+}
+
+function sendMessage() {
+    let input = document.getElementById("msg");
+    let msg = input.value;
+
+    if (!msg.trim()) return;
+
+    addMessage(msg, "user");
+    input.value = "";
+
+    showTyping();
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg})
+    })
+    .then(res => res.json())
+    .then(data => {
+        setTimeout(() => {
+            removeTyping();
+            addMessage(data.response, "bot");
+        }, 700);
+    });
+}
+
+// quick reply
+function quickMsg(text) {
+    document.getElementById("msg").value = text;
+    sendMessage();
+}
+
+// enter key
+document.getElementById("msg").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
